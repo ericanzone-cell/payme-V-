@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI QR Code Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- QR Code Library CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .qrcode-container > canvas, .qrcode-container > img {
+            border-radius: 0.75rem; /* rounded-xl equivalent */
+        }
+        /* Custom styles for the message box */
+        .message-box {
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-lg bg-slate-800 rounded-2xl shadow-2xl p-6 md:p-8 space-y-6">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white text-center">payme(v3) UPI </U></h1>
+        <p class="text-gray-400 text-center">MADE BY AMAN </p>
+
+        <!-- Input Form -->
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300">UPI ID <span class="text-red-500">*</span></label>
+                <div class="mt-1 flex flex-wrap gap-4">
+                    <div class="flex items-center">
+                        <input type="radio" id="upi1" name="upiIdRadio" value="6232702922@ybl" class="form-radio h-4 w-4 text-green-500" checked>
+                        <label for="upi1" class="ml-2 text-gray-300">6232702922@ybl</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" id="upi2" name="upiIdRadio" value="example2@upi" class="form-radio h-4 w-4 text-green-500">
+                        <label for="upi2" class="ml-2 text-gray-300">example2@upi</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" id="upi3" name="upiIdRadio" value="example3@upi" class="form-radio h-4 w-4 text-green-500">
+                        <label for="upi3" class="ml-2 text-gray-300">example3@upi</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="radio" id="upi4" name="upiIdRadio" value="example4@upi" class="form-radio h-4 w-4 text-green-500">
+                        <label for="upi4" class="ml-2 text-gray-300">example4@upi</label>
+                    </div>
+                </div>
+                <input type="text" id="upiIdInput" value="6232702922@ybl" placeholder="Enter UPI ID here" class="mt-2 block w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+            </div>
+
+            <!-- Transaction ID Section -->
+            <div>
+                <label for="transactionId" class="block text-sm font-medium text-gray-300">Transaction ID</label>
+                <div class="relative mt-1">
+                    <input type="text" id="transactionId" readonly class="block w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500 cursor-not-allowed">
+                    <button id="copyTxnBtn" class="absolute right-0 top-0 h-full bg-slate-600 hover:bg-slate-500 text-white font-semibold px-4 rounded-r-lg transition-colors duration-200">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label for="amountInput" class="block text-sm font-medium text-gray-300">Amount (INR) <span class="text-red-500">*</span></label>
+                <input type="number" id="amountInput" list="amountOptions" placeholder="Enter amount or select from list" class="mt-1 block w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+                <datalist id="amountOptions">
+                  <option value="1249">
+                  <option value="1060">
+                  <option value="1500">
+                  <option value="2019">
+                </datalist>
+            </div>
+
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-300">Payer Name (Optional)</label>
+                <input type="text" id="name" placeholder="e.g., John Doe" class="mt-1 block w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+            </div>
+
+            <div>
+                <label for="note" class="block text-sm font-medium text-gray-300">Note (Optional)</label>
+                <input type="text" id="note" placeholder="e.g., For groceries" class="mt-1 block w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-500">
+            </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generateBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg shadow-lg transition-colors duration-200">
+            Generate QR Code
+        </button>
+
+        <!-- Message Box for user feedback -->
+        <div id="messageBox" class="message-box text-center opacity-0 transition-opacity text-sm"></div>
+
+        <!-- QR Code and Link Display -->
+        <div id="resultContainer" class="hidden text-center space-y-6 pt-4">
+            <!-- QR Code will be rendered here -->
+            <div id="qrcode" class="qrcode-container mx-auto p-4 bg-white rounded-xl shadow-inner max-w-[256px]"></div>
+
+            <!-- UPI Deep Link & Actions -->
+            <div class="space-y-3">
+                <p class="text-gray-300 font-medium">Scan the QR code or click the link below:</p>
+                <div class="relative">
+                    <input type="text" id="upiLink" readonly class="w-full px-4 py-2 bg-slate-700 text-white rounded-lg text-sm truncate focus:outline-none cursor-pointer">
+                    <button id="copyBtn" class="absolute right-0 top-0 h-full bg-slate-600 hover:bg-slate-500 text-white font-semibold px-4 rounded-r-lg transition-colors duration-200">
+                        Copy
+                    </button>
+                </div>
+                <div class="flex flex-col md:flex-row gap-2 justify-center mt-2">
+                    <a id="upiLinkBtn" href="#" class="inline-block w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
+                        Open in UPI App
+                    </a>
+                    <button id="shareBtn" class="w-full md:w-auto bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
+                        Share
+                    </button>
+                    <a id="downloadBtn" href="#" download="upi-qr-code.png" class="hidden w-full md:w-auto bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
+                        Download QR
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set the Apps Script URL here!
+        const APPS_SCRIPT_URL = 'YOUR_DEPLOYED_WEB_APP_URL';
+
+        // Get references to all DOM elements
+        const upiIdRadioButtons = document.querySelectorAll('input[name="upiIdRadio"]');
+        const upiIdInput = document.getElementById('upiIdInput');
+        const amountInput = document.getElementById('amountInput');
+        const nameInput = document.getElementById('name');
+        const noteInput = document.getElementById('note');
+        const generateBtn = document.getElementById('generateBtn');
+        const qrcodeContainer = document.getElementById('qrcode');
+        const upiLinkInput = document.getElementById('upiLink');
+        const upiLinkBtn = document.getElementById('upiLinkBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const transactionIdInput = document.getElementById('transactionId');
+        const copyTxnBtn = document.getElementById('copyTxnBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const messageBox = document.getElementById('messageBox');
+        const shareBtn = document.getElementById('shareBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let qrCodeCount = 0;
+
+        // Function to show a message to the user
+        function showMessage(text, isError = false) {
+            messageBox.textContent = text;
+            messageBox.className = 'message-box text-center opacity-100 transition-opacity text-sm ' + (isError ? 'text-red-400' : 'text-green-400');
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-100');
+                messageBox.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        // Function to generate the transaction ID
+        function generateTransactionId() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            qrCodeCount++;
+            return `AMA${day}${month}${qrCodeCount}`;
+        }
+        
+        // Function to send data to the Google Apps Script
+        async function sendTransactionData(data) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    cache: 'no-cache',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+                if (result.result === 'success') {
+                    console.log('Transaction data sent to Google Sheet successfully!');
+                } else {
+                    console.error('Failed to send data to Google Sheet:', result);
+                }
+            } catch (error) {
+                console.error('Error sending data to Google Sheet:', error);
+            }
+        }
+        
+        // Initial transaction ID generation
+        transactionIdInput.value = generateTransactionId();
+
+        // Add event listener to the radio buttons to update the input field
+        upiIdRadioButtons.forEach(radio => {
+            radio.addEventListener('change', (event) => {
+                if (event.target.checked) {
+                    upiIdInput.value = event.target.value;
+                }
+            });
+        });
+
+        // Add event listener to the generate button
+        generateBtn.addEventListener('click', () => {
+            const upiId = upiIdInput.value.trim();
+            const amount = amountInput.value.trim();
+            const name = nameInput.value.trim();
+            const note = noteInput.value.trim();
+            const transactionId = transactionIdInput.value.trim();
+
+            // Validate required fields
+            if (!upiId || !amount) {
+                showMessage('Please enter a UPI ID and an Amount.', true);
+                return;
+            }
+
+            // Construct the UPI deep link without the transaction ID
+            let upiLink = `upi://pay?pa=${encodeURIComponent(upiId)}&am=${encodeURIComponent(amount)}`;
+            if (name) {
+                upiLink += `&pn=${encodeURIComponent(name)}`;
+            }
+            if (note) {
+                upiLink += `&tn=${encodeURIComponent(note)}`;
+            }
+            
+            // Clear previous QR code
+            qrcodeContainer.innerHTML = '';
+            
+            // Generate the QR code using the qrcodejs library
+            try {
+                const qrcode = new QRCode(qrcodeContainer, {
+                    text: upiLink,
+                    width: 256,
+                    height: 256,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                
+                // Show the result container
+                resultContainer.classList.remove('hidden');
+                
+                // Update the link input field and the button href
+                upiLinkInput.value = upiLink;
+                upiLinkBtn.href = upiLink;
+
+                // Prepare QR code for download
+                const canvas = qrcodeContainer.querySelector('canvas');
+                if (canvas) {
+                    downloadBtn.href = canvas.toDataURL('image/png');
+                    downloadBtn.classList.remove('hidden');
+                } else {
+                    downloadBtn.classList.add('hidden');
+                }
+                
+                // Show success message
+                showMessage('QR code generated successfully!');
+
+                // Prepare and send data to the Google Sheet
+                const transactionData = {
+                    upiId: upiId,
+                    amount: amount,
+                    name: name,
+                    note: note,
+                    transactionId: transactionId,
+                    timestamp: new Date().toISOString()
+                };
+
+                const payload = {
+                    sheetName: 'Transactions',
+                    transaction: transactionData
+                };
+
+                sendTransactionData(payload);
+                
+                // Generate a new transaction ID for the next QR code
+                transactionIdInput.value = generateTransactionId();
+
+            } catch (error) {
+                console.error("Error generating QR code:", error);
+                showMessage('Failed to generate QR code. Please check your input.', true);
+            }
+        });
+
+        // Add event listener to the copy button for the UPI link
+        copyBtn.addEventListener('click', () => {
+            upiLinkInput.select();
+            upiLinkInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showMessage('Link copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                showMessage('Failed to copy. Please try again manually.', true);
+            }
+        });
+
+        // Add event listener to the copy button for the transaction ID
+        copyTxnBtn.addEventListener('click', () => {
+            transactionIdInput.select();
+            transactionIdInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showMessage('Transaction ID copied to clipboard!', false);
+            } catch (err) {
+                console.error('Failed to copy transaction ID: ', err);
+                showMessage('Failed to copy transaction ID. Please try again manually.', true);
+            }
+        });
+
+        // Add event listener for the share button
+        shareBtn.addEventListener('click', async () => {
+            if (navigator.share) {
+                try {
+                    const amount = amountInput.value.trim();
+                    const name = nameInput.value.trim();
+                    const note = noteInput.value.trim();
+                    const upiLink = upiLinkInput.value.trim();
+                    
+                    let shareText = `UPI Payment Request:`;
+                    if (amount) shareText += `\nAmount: ₹${amount}`;
+                    if (name) shareText += `\nFor: ${name}`;
+                    if (note) shareText += `\nNote: ${note}`;
+                    shareText += `\n\nClick the link to pay:\n${upiLink}`;
+
+                    await navigator.share({
+                        title: 'UPI Payment Link',
+                        text: shareText
+                    });
+                    showMessage('Shared successfully!');
+                } catch (error) {
+                    console.error('Error sharing:', error);
+                    showMessage('Failed to share. Please try again.', true);
+                }
+            } else {
+                showMessage('Sharing not supported on this device. Please use the copy button.', true);
+            }
+        });
+    </script>
+
+</body>
+</html>
